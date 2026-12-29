@@ -11,20 +11,20 @@ small{font-size:12px}.warning{font-size:12px;color:#a9b6cd;line-height:1.5}
 </style></head><body><main>
 <h1>Crypto Leader <span class="green">15M</span></h1><div class="muted">HYPE · BTC · ETH · XRP · SOL | Live relative-momentum tracker</div>
 <section class="hero"><div class="panel"><div class="muted">Predicted leader next 15m</div><div id="leader" class="big green">Loading…</div><div id="leaderp" class="muted">—</div></div>
-<div class="panel"><div class="muted">Predicted last place</div><div id="last" class="big red">Loading…</div><div id="lastp" class="muted">—</div></div></section>
+<div class="panel"><div class="muted">Strongest DOWN candidate · next 15m</div><div id="last" class="big red">Loading…</div><div id="lastp" class="muted">Checking bearish trend…</div></div></section>
 <div class="panel"><h2>Five-coin leaderboard</h2><div class="muted" id="updated">Waiting for market data…</div>
-<table><thead><tr><th>Coin</th><th>Price</th><th>1m</th><th>5m</th><th>15m</th><th>1h</th><th>Win %</th></tr></thead><tbody id="rows"><tr><td colspan="7">Loading data…</td></tr></tbody></table></div>
+<table><thead><tr><th>Coin</th><th>Price</th><th>1m</th><th>5m</th><th>15m</th><th>1h</th><th>Win %</th><th>Bearish TFs</th></tr></thead><tbody id="rows"><tr><td colspan="7">Loading data…</td></tr></tbody></table></div>
 <div class="panel"><h2>Prediction record · last 1,000 settled</h2><div class="hero"><div><div class="muted">Leader hit rate</div><div id="lh" class="big">—</div><small id="lc" class="muted">0 predictions</small></div><div><div class="muted">Last-place hit rate</div><div id="lo" class="big">—</div><small id="loc" class="muted">0 predictions</small></div></div></div>
-<div class="panel warning">Probability estimates are heuristic rankings based on recent price momentum, not calibrated odds or guarantees. This tool does not place trades. Market data is provided by Hyperliquid public perpetual-market candles. Historical scoring settles predictions against subsequent 15-minute candle movement; early records will be sparse. Use a persistent disk on your host to preserve the SQLite score history across restarts.</div>
+<div class="panel warning">The DOWN candidate is the coin with the weakest weighted momentum. Bearish TFs counts how many of the 1m, 5m, 15m and 1h returns are negative. This is a trend filter, not a guarantee or calibrated probability. This tool does not place trades. Market data is provided by Hyperliquid public perpetual-market candles. Historical scoring settles predictions against subsequent 15-minute candle movement; early records will be sparse. Use a persistent disk on your host to preserve the SQLite score history across restarts.</div>
 </main>
 <script>
 const fmt=(v)=> (v>=0?"+":"")+v.toFixed(3)+"%";
 async function refresh(){try{const r=await fetch("/api/data");const d=await r.json();if(!r.ok)throw Error(d.error||"Data unavailable");
 document.getElementById("leader").textContent=d.leader;document.getElementById("last").textContent=d.last;
 const a=d.assets;document.getElementById("leaderp").textContent=a.find(x=>x.coin===d.leader).leader_probability+"% heuristic estimate";
-document.getElementById("lastp").textContent=a.find(x=>x.coin===d.last).last_probability+"% heuristic estimate";
+const bear=a.find(x=>x.coin===d.most_bearish);document.getElementById("last").textContent=d.most_bearish;document.getElementById("lastp").textContent=bear.bearish_alignment+"/4 timeframes negative · "+(bear.bearish_alignment>=3?"Bearish alignment":bear.bearish_alignment===2?"Mixed / caution":"Weak DOWN signal")+" (not a guarantee)";
 document.getElementById("updated").textContent="Updated "+new Date(d.updated).toLocaleTimeString();
-document.getElementById("rows").innerHTML=a.map((x,i)=>'<tr><td><b>'+(i+1)+'. '+x.coin+'</b></td><td>'+x.price.toLocaleString(undefined,{maximumFractionDigits:5})+'</td><td class="'+(x.m1>=0?'green':'red')+'">'+fmt(x.m1)+'</td><td class="'+(x.m5>=0?'green':'red')+'">'+fmt(x.m5)+'</td><td class="'+(x.m15>=0?'green':'red')+'">'+fmt(x.m15)+'</td><td class="'+(x.h1>=0?'green':'red')+'">'+fmt(x.h1)+'</td><td>'+x.leader_probability+'%</td></tr>').join("");
+document.getElementById("rows").innerHTML=a.map((x,i)=>'<tr><td><b>'+(i+1)+'. '+x.coin+'</b></td><td>'+x.price.toLocaleString(undefined,{maximumFractionDigits:5})+'</td><td class="'+(x.m1>=0?'green':'red')+'">'+fmt(x.m1)+'</td><td class="'+(x.m5>=0?'green':'red')+'">'+fmt(x.m5)+'</td><td class="'+(x.m15>=0?'green':'red')+'">'+fmt(x.m15)+'</td><td class="'+(x.h1>=0?'green':'red')+'">'+fmt(x.h1)+'</td><td>'+x.leader_probability+'%</td><td>'+x.bearish_alignment+'/4</td></tr>').join("");
 const s=d.scorecard;document.getElementById("lh").textContent=s.leader_rate===null?"—":s.leader_rate+"%";document.getElementById("lo").textContent=s.loser_rate===null?"—":s.loser_rate+"%";document.getElementById("lc").textContent=s.leader_hits+"/"+s.settled+" correct";document.getElementById("loc").textContent=s.loser_hits+"/"+s.settled+" correct";
 }catch(e){document.getElementById("updated").textContent="Data error: "+e.message}}
 refresh();setInterval(refresh,15000);
