@@ -91,8 +91,8 @@ def api_data():
         leader=max(scores,key=scores.get); loser=min(scores,key=scores.get)
         record_and_settle(data,leader,loser)
         ranked=sorted(COINS,key=lambda x:scores[x],reverse=True)
-        return jsonify({"assets":[{"coin":x,**data[x],"score":round(scores[x],5),"leader_probability":round(win[x],1),"last_probability":round(lose[x],1)} for x in ranked],
-          "leader":leader,"last":loser,"updated":datetime.now(timezone.utc).isoformat(),"scorecard":scorecard()})
+        return jsonify({"assets":[{"coin":x,**data[x],"score":round(scores[x],5),"leader_probability":round(win[x],1),"last_probability":round(lose[x],1),\n          "bearish_score":round(-(0.45*data[x]["m1"]+0.25*data[x]["m5"]+0.20*data[x]["m15"]+0.10*data[x]["h1"]),5),\n          "bearish_alignment":sum(data[x][tf] < 0 for tf in ["m1","m5","m15","h1"])} for x in ranked],
+          "leader":leader,"last":loser,\n          "most_bearish":max(COINS,key=lambda x:-(0.45*data[x]["m1"]+0.25*data[x]["m5"]+0.20*data[x]["m15"]+0.10*data[x]["h1"])),\n          "updated":datetime.now(timezone.utc).isoformat(),"scorecard":scorecard()})
     except Exception as e:
         return jsonify({"error":str(e),"scorecard":scorecard()}),503
 
