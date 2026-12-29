@@ -1,31 +1,79 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crypto Leader 15M</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#090d16;color:#edf2ff;font:15px system-ui,-apple-system,sans-serif;padding:18px}
-main{max-width:900px;margin:auto}.muted{color:#91a0bb}.panel{background:#121a2a;border:1px solid #26334a;border-radius:16px;padding:16px;margin:14px 0}
-h1{font-size:25px;margin:4px 0}h2{font-size:17px;margin:0 0 12px}.hero{display:grid;grid-template-columns:1fr 1fr;gap:12px}.big{font-size:27px;font-weight:800}.green{color:#45e0a0}.red{color:#ff7788}
-table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:11px 5px;border-bottom:1px solid #26334a;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}
-button{background:#263650;color:white;border:0;border-radius:10px;padding:9px 13px;margin:3px}button.active{background:#4a75dc}.bar{height:7px;background:#26334a;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#49d9a0}
-small{font-size:12px}.warning{font-size:12px;color:#a9b6cd;line-height:1.5}
-@media(max-width:600px){body{padding:12px}.hero{grid-template-columns:1fr 1fr}.big{font-size:22px}th,td{font-size:12px;padding:9px 3px}}
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#090d16;color:#edf2ff;font:14px system-ui,-apple-system,sans-serif;padding:16px}
+main{max-width:1100px;margin:auto}.muted{color:#91a0bb}.panel{background:#121a2a;border:1px solid #26334a;border-radius:15px;padding:15px;margin:12px 0}
+h1{font-size:25px;margin:4px 0}h2{font-size:17px;margin:0 0 12px}.hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.big{font-size:25px;font-weight:800}.green{color:#45e0a0}.red{color:#ff7788}.yellow{color:#ffd479}
+table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:right;padding:9px 6px;border-bottom:1px solid #26334a;font-variant-numeric:tabular-nums;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+.tablewrap{overflow-x:auto} .pill{display:inline-block;padding:3px 7px;border-radius:8px;background:#263650;font-size:11px}.bar{height:7px;background:#26334a;border-radius:9px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:#49d9a0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:#0d1422;border:1px solid #25334a;border-radius:10px;padding:10px}.metric b{display:block;font-size:17px;margin-top:4px}
+small{font-size:11px}.warning{font-size:12px;color:#a9b6cd;line-height:1.55}
+@media(max-width:650px){body{padding:10px}.hero{grid-template-columns:1fr 1fr}.big{font-size:21px}.grid2{grid-template-columns:1fr 1fr}}
 </style></head><body><main>
-<h1>Crypto Leader <span class="green">15M</span></h1><div class="muted">HYPE · BTC · ETH · XRP · SOL | Live relative-momentum tracker</div>
-<section class="hero"><div class="panel"><div class="muted">Predicted leader next 15m</div><div id="leader" class="big green">Loading…</div><div id="leaderp" class="muted">—</div></div>
-<div class="panel"><div class="muted">Strongest DOWN candidate · next 15m</div><div id="last" class="big red">Loading…</div><div id="lastp" class="muted">Checking bearish trend…</div></div></section>
+<h1>Crypto Leader <span class="green">15M</span></h1><div class="muted">HYPE · BTC · ETH · XRP · SOL | Multi-indicator relative strength dashboard</div>
+<section class="hero">
+<div class="panel"><div class="muted">Predicted leader · next 15m</div><div id="leader" class="big green">Loading…</div><div id="leaderp" class="muted">—</div></div>
+<div class="panel"><div class="muted">Strongest DOWN candidate</div><div id="last" class="big red">Loading…</div><div id="lastp" class="muted">—</div></div>
+<div class="panel"><div class="muted">Prediction history</div><div id="tracked" class="big">0 / 1,000</div><div class="muted">Settled 15-minute forecasts</div></div>
+</section>
 <div class="panel"><h2>Five-coin leaderboard</h2><div class="muted" id="updated">Waiting for market data…</div>
-<table><thead><tr><th>Coin</th><th>Price</th><th>1m</th><th>5m</th><th>15m</th><th>1h</th><th>Win %</th><th>Bearish TFs</th></tr></thead><tbody id="rows"><tr><td colspan="7">Loading data…</td></tr></tbody></table></div>
-<div class="panel"><h2>Prediction record · last 1,000 settled</h2><div class="hero"><div><div class="muted">Leader hit rate</div><div id="lh" class="big">—</div><small id="lc" class="muted">0 predictions</small></div><div><div class="muted">Last-place hit rate</div><div id="lo" class="big">—</div><small id="loc" class="muted">0 predictions</small></div></div></div>
-<div class="panel warning">The DOWN candidate is the coin with the weakest weighted momentum. Bearish TFs counts how many of the 1m, 5m, 15m and 1h returns are negative. This is a trend filter, not a guarantee or calibrated probability. This tool does not place trades. Market data is provided by Hyperliquid public perpetual-market candles. Historical scoring settles predictions against subsequent 15-minute candle movement; early records will be sparse. Use a persistent disk on your host to preserve the SQLite score history across restarts.</div>
+<div class="tablewrap"><table><thead><tr><th>Coin</th><th>Price</th><th>1m</th><th>5m</th><th>15m</th><th>1h</th><th>Leader %*</th><th>Bear TF</th><th>Signal</th><th>Agree</th><th>Conf.**</th></tr></thead><tbody id="rows"><tr><td colspan="11">Loading data…</td></tr></tbody></table></div></div>
+<div class="panel"><h2>Technical indicators · selected coin details</h2><div class="muted">Indicator values for the current strongest DOWN candidate.</div>
+<div class="grid2" style="margin-top:10px">
+<div class="metric"><span class="muted">RSI (14)</span><b id="rsi">—</b><small id="rsi-note" class="muted"></small></div>
+<div class="metric"><span class="muted">MACD histogram</span><b id="macd">—</b><small id="macd-note" class="muted"></small></div>
+<div class="metric"><span class="muted">VWAP / price</span><b id="vwap">—</b><small id="vwap-note" class="muted"></small></div>
+<div class="metric"><span class="muted">EMA 9 / 20 / 50</span><b id="emas">—</b><small id="ema-note" class="muted"></small></div>
+<div class="metric"><span class="muted">ATR (14)</span><b id="atr">—</b><small id="atr-note" class="muted"></small></div>
+<div class="metric"><span class="muted">Volume vs 20-bar avg</span><b id="volume">—</b><small class="muted">Above 1.0x means above recent average</small></div>
+<div class="metric"><span class="muted">Support (20 bars)</span><b id="support">—</b><small class="muted">Recent rolling low</small></div>
+<div class="metric"><span class="muted">Resistance (20 bars)</span><b id="resistance">—</b><small class="muted">Recent rolling high</small></div>
+<div class="metric"><span class="muted">Relative strength rank</span><b id="relative">—</b><small class="muted">Compared with the other four coins</small></div>
+<div class="metric"><span class="muted">Signal agreement</span><b id="agreement">—</b><small class="muted">EMA, MACD, RSI, VWAP and relative rank</small></div>
+</div></div>
+<div class="panel"><h2>Prediction accuracy · last 1,000 settled forecasts</h2><div class="hero">
+<div><div class="muted">Leader hit rate</div><div id="lh" class="big">—</div><small id="lc" class="muted">0 predictions</small></div>
+<div><div class="muted">Last-place hit rate</div><div id="lo" class="big">—</div><small id="loc" class="muted">0 predictions</small></div>
+<div><div class="muted">Completed records</div><div id="count" class="big">0</div><small class="muted">Maximum displayed: 1,000</small></div>
+</div></div>
+<div class="panel warning">* Leader % is a relative softmax ranking estimate, not calibrated odds. ** Confidence is an indicator-agreement score, not a probability of winning. RSI, MACD, VWAP, EMAs, ATR, volume, support/resistance and relative strength use 1-minute candles unless otherwise labeled. Signal agreement counts five directional checks: price vs EMA20, MACD histogram, RSI vs 50, price vs VWAP, and relative rank. Historical results compare each window's starting prices with the first live snapshot observed after that 15-minute window closes; results can differ slightly from an exact exchange close. Only settled forecasts count toward the last-1,000 accuracy rates. A free host's local SQLite file may reset on restart unless persistent storage is configured. This dashboard is informational and does not place trades. No signal can guarantee the next move.</div>
 </main>
 <script>
-const fmt=(v)=> (v>=0?"+":"")+v.toFixed(3)+"%";
-async function refresh(){try{const r=await fetch("/api/data");const d=await r.json();if(!r.ok)throw Error(d.error||"Data unavailable");
-document.getElementById("leader").textContent=d.leader;document.getElementById("last").textContent=d.last;
-const a=d.assets;document.getElementById("leaderp").textContent=a.find(x=>x.coin===d.leader).leader_probability+"% heuristic estimate";
-const bear=a.find(x=>x.coin===d.most_bearish);document.getElementById("last").textContent=d.most_bearish;document.getElementById("lastp").textContent=bear.bearish_alignment+"/4 timeframes negative · "+(bear.bearish_alignment>=3?"Bearish alignment":bear.bearish_alignment===2?"Mixed / caution":"Weak DOWN signal")+" (not a guarantee)";
-document.getElementById("updated").textContent="Updated "+new Date(d.updated).toLocaleTimeString();
-document.getElementById("rows").innerHTML=a.map((x,i)=>'<tr><td><b>'+(i+1)+'. '+x.coin+'</b></td><td>'+x.price.toLocaleString(undefined,{maximumFractionDigits:5})+'</td><td class="'+(x.m1>=0?'green':'red')+'">'+fmt(x.m1)+'</td><td class="'+(x.m5>=0?'green':'red')+'">'+fmt(x.m5)+'</td><td class="'+(x.m15>=0?'green':'red')+'">'+fmt(x.m15)+'</td><td class="'+(x.h1>=0?'green':'red')+'">'+fmt(x.h1)+'</td><td>'+x.leader_probability+'%</td><td>'+x.bearish_alignment+'/4</td></tr>').join("");
-const s=d.scorecard;document.getElementById("lh").textContent=s.leader_rate===null?"—":s.leader_rate+"%";document.getElementById("lo").textContent=s.loser_rate===null?"—":s.loser_rate+"%";document.getElementById("lc").textContent=s.leader_hits+"/"+s.settled+" correct";document.getElementById("loc").textContent=s.loser_hits+"/"+s.settled+" correct";
-}catch(e){document.getElementById("updated").textContent="Data error: "+e.message}}
+const fmt=(v,d=4)=>Number(v).toLocaleString(undefined,{maximumFractionDigits:d});
+const signed=(v)=> (v>=0?"+":"")+fmt(v,4);
+async function refresh(){
+ try{
+  const r=await fetch("/api/data");const d=await r.json();if(!r.ok)throw Error(d.error||"Data unavailable");
+  const a=d.assets, bear=a.find(x=>x.coin===d.most_bearish), leader=a.find(x=>x.coin===d.leader);
+  document.getElementById("leader").textContent=d.leader;
+  document.getElementById("leaderp").textContent=leader.leader_probability+"% relative ranking estimate";
+  document.getElementById("last").textContent=d.most_bearish;
+  document.getElementById("lastp").textContent=bear.bearish_alignment+"/4 timeframes negative · "+bear.signal_direction+" signal";
+  document.getElementById("updated").textContent="Updated "+new Date(d.updated).toLocaleTimeString();
+  document.getElementById("rows").innerHTML=a.map((x,i)=>'<tr><td><b>'+(i+1)+'. '+x.coin+'</b></td><td>'+fmt(x.price,5)+'</td><td class="'+(x.m1>=0?'green':'red')+'">'+signed(x.m1)+'%</td><td class="'+(x.m5>=0?'green':'red')+'">'+signed(x.m5)+'%</td><td class="'+(x.m15>=0?'green':'red')+'">'+signed(x.m15)+'%</td><td class="'+(x.h1>=0?'green':'red')+'">'+signed(x.h1)+'%</td><td>'+x.leader_probability+'%</td><td>'+x.bearish_alignment+'/4</td><td><span class="pill">'+x.signal_direction+'</span></td><td>'+x.signal_agreement+'/5</td><td>'+x.confidence_score+'/100</td></tr>').join("");
+  document.getElementById("rsi").textContent=fmt(bear.rsi,1);
+  document.getElementById("rsi-note").textContent=bear.rsi>=70?"Potentially overbought":bear.rsi<=30?"Potentially oversold":bear.rsi>50?"Above midpoint":"Below midpoint";
+  document.getElementById("macd").textContent=signed(bear.macd_hist);
+  document.getElementById("macd-note").textContent=bear.macd_hist>=0?"Positive momentum bias":"Negative momentum bias";
+  document.getElementById("vwap").textContent=fmt(bear.vwap,5)+" / "+fmt(bear.price,5);
+  document.getElementById("vwap-note").textContent=bear.price>=bear.vwap?"Price above VWAP":"Price below VWAP";
+  document.getElementById("emas").textContent=[bear.ema9,bear.ema20,bear.ema50].map(x=>fmt(x,4)).join(" / ");
+  document.getElementById("ema-note").textContent=bear.price>=bear.ema20?"Price above EMA20":"Price below EMA20";
+  document.getElementById("atr").textContent=fmt(bear.atr,5);
+  document.getElementById("atr-note").textContent=fmt(bear.atr_pct,3)+"% of price";
+  document.getElementById("volume").textContent=fmt(bear.volume_ratio,2)+"x";
+  document.getElementById("support").textContent=fmt(bear.support,5);
+  document.getElementById("resistance").textContent=fmt(bear.resistance,5);
+  document.getElementById("relative").textContent="#"+bear.relative_rank+" of 5 · "+bear.relative_strength+"/100";
+  document.getElementById("agreement").textContent=bear.signal_agreement+"/5 · "+bear.signal_direction;
+  const s=d.scorecard;
+  document.getElementById("tracked").textContent=s.settled+" / 1,000";
+  document.getElementById("lh").textContent=s.leader_rate===null?"—":s.leader_rate+"%";
+  document.getElementById("lo").textContent=s.loser_rate===null?"—":s.loser_rate+"%";
+  document.getElementById("lc").textContent=s.leader_hits+"/"+s.settled+" correct";
+  document.getElementById("loc").textContent=s.loser_hits+"/"+s.settled+" correct";
+  document.getElementById("count").textContent=s.settled;
+ }catch(e){document.getElementById("updated").textContent="Data error: "+e.message}
+}
 refresh();setInterval(refresh,15000);
 </script></body></html>
