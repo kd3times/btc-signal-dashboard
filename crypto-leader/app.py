@@ -183,18 +183,30 @@ def record_and_settle(data, leader, loser):
         )
 
 def scorecard():
+    cutoff = int(time.time()) - 86400
     with sqlite3.connect(DB) as c:
         rows = c.execute(
             "SELECT predicted_leader,predicted_loser,actual_leader,actual_loser FROM forecasts WHERE settled=1 ORDER BY window DESC LIMIT 1000"
         ).fetchall()
+        recent = c.execute(
+            "SELECT actual_leader, COUNT(*) FROM forecasts "
+            "WHERE settled=1 AND window>=? GROUP BY actual_leader",
+            (cutoff,)
+        ).fetchall()
     n = len(rows)
     leader_hits = sum(r[0] == r[2] for r in rows)
     loser_hits = sum(r[1] == r[3] for r in rows)
+    wins_24h = {coin: 0 for coin in COINS}
+    for coin, count in recent:
+        if coin in wins_24h:
+            wins_24h[coin] = count
     return {
         "settled": n, "tracked_limit": 1000,
         "leader_hits": leader_hits, "loser_hits": loser_hits,
         "leader_rate": round(100*leader_hits/n, 1) if n else None,
-        "loser_rate": round(100*loser_hits/n, 1) if n else None
+        "loser_rate": round(100*loser_hits/n, 1) if n else None,
+        "wins_24h": wins_24h,
+        "settled_24h": sum(wins_24h.values())
     }
 
 @app.route("/")
