@@ -193,6 +193,11 @@ def scorecard():
             "WHERE settled=1 AND window>=? GROUP BY actual_leader",
             (cutoff,)
         ).fetchall()
+        recent_lows = c.execute(
+            "SELECT actual_loser, COUNT(*) FROM forecasts "
+            "WHERE settled=1 AND window>=? GROUP BY actual_loser",
+            (cutoff,)
+        ).fetchall()
     n = len(rows)
     leader_hits = sum(r[0] == r[2] for r in rows)
     loser_hits = sum(r[1] == r[3] for r in rows)
@@ -200,12 +205,16 @@ def scorecard():
     for coin, count in recent:
         if coin in wins_24h:
             wins_24h[coin] = count
+    downs_24h = {coin: 0 for coin in COINS}
+    for coin, count in recent_lows:
+        if coin in downs_24h:
+            downs_24h[coin] = count
     return {
         "settled": n, "tracked_limit": 1000,
         "leader_hits": leader_hits, "loser_hits": loser_hits,
         "leader_rate": round(100*leader_hits/n, 1) if n else None,
         "loser_rate": round(100*loser_hits/n, 1) if n else None,
-        "wins_24h": wins_24h,
+        "wins_24h": wins_24h,\n        "downs_24h": downs_24h,
         "settled_24h": sum(wins_24h.values())
     }
 
