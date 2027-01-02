@@ -214,7 +214,8 @@ def scorecard():
         "leader_hits": leader_hits, "loser_hits": loser_hits,
         "leader_rate": round(100*leader_hits/n, 1) if n else None,
         "loser_rate": round(100*loser_hits/n, 1) if n else None,
-        "wins_24h": wins_24h,\n        "downs_24h": downs_24h,
+        "wins_24h": wins_24h,
+        "downs_24h": downs_24h,
         "settled_24h": sum(wins_24h.values())
     }
 
