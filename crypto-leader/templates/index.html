@@ -17,7 +17,7 @@ small{font-size:11px}.warning{font-size:12px;color:#a9b6cd;line-height:1.55}
 <div class="panel"><div class="muted">Prediction history</div><div id="tracked" class="big">0 / 1,000</div><div class="muted">Settled 15-minute forecasts</div></div>
 </section>
 <div class="panel"><h2>Five-coin leaderboard</h2><div class="muted" id="updated">Waiting for market data…</div>
-<div class="tablewrap"><table><thead><tr><th>Coin</th><th>Wins (24h)</th><th>Price</th><th>1m</th><th>5m</th><th>15m</th><th>1h</th><th>Leader %*</th><th>Bear TF</th><th>Signal</th><th>Agree</th><th>Conf.**</th></tr></thead><tbody id="rows"><tr><td colspan="12">Loading data…</td></tr></tbody></table></div></div>
+<div class="tablewrap"><table><thead><tr><th>Coin</th><th>Wins (24h)</th><th>Downs (24h)</th><th>Price</th><th>1m</th><th>5m</th><th>15m</th><th>1h</th><th>Leader %*</th><th>Bear TF</th><th>Signal</th><th>Agree</th><th>Conf.**</th></tr></thead><tbody id="rows"><tr><td colspan="13">Loading data…</td></tr></tbody></table></div></div>
 <div class="panel"><h2>Technical indicators · selected coin details</h2><div class="muted">Indicator values for the current strongest DOWN candidate.</div>
 <div class="grid2" style="margin-top:10px">
 <div class="metric"><span class="muted">RSI (14)</span><b id="rsi">—</b><small id="rsi-note" class="muted"></small></div>
@@ -50,7 +50,7 @@ async function refresh(){
   document.getElementById("last").textContent=d.most_bearish;
   document.getElementById("lastp").textContent=bear.bearish_alignment+"/4 timeframes negative · "+bear.signal_direction+" signal";
   document.getElementById("updated").textContent="Updated "+new Date(d.updated).toLocaleTimeString();
-  document.getElementById("rows").innerHTML=a.map((x,i)=>'<tr><td><b>'+(i+1)+'. '+x.coin+'</b></td><td><b>'+((d.scorecard.wins_24h||{})[x.coin]||0)+'</b></td><td>'+fmt(x.price,5)+'</td><td class="'+(x.m1>=0?'green':'red')+'">'+signed(x.m1)+'%</td><td class="'+(x.m5>=0?'green':'red')+'">'+signed(x.m5)+'%</td><td class="'+(x.m15>=0?'green':'red')+'">'+signed(x.m15)+'%</td><td class="'+(x.h1>=0?'green':'red')+'">'+signed(x.h1)+'%</td><td>'+x.leader_probability+'%</td><td>'+x.bearish_alignment+'/4</td><td><span class="pill">'+x.signal_direction+'</span></td><td>'+x.signal_agreement+'/5</td><td>'+x.confidence_score+'/100</td></tr>').join("");
+  document.getElementById("rows").innerHTML=a.map((x,i)=>'<tr><td><b>'+(i+1)+'. '+x.coin+'</b></td><td><b>'+((d.scorecard.wins_24h||{})[x.coin]||0)+'</b></td><td><b>'+((d.scorecard.downs_24h||{})[x.coin]||0)+'</b></td><td>'+fmt(x.price,5)+'</td><td class="'+(x.m1>=0?'green':'red')+'">'+signed(x.m1)+'%</td><td class="'+(x.m5>=0?'green':'red')+'">'+signed(x.m5)+'%</td><td class="'+(x.m15>=0?'green':'red')+'">'+signed(x.m15)+'%</td><td class="'+(x.h1>=0?'green':'red')+'">'+signed(x.h1)+'%</td><td>'+x.leader_probability+'%</td><td>'+x.bearish_alignment+'/4</td><td><span class="pill">'+x.signal_direction+'</span></td><td>'+x.signal_agreement+'/5</td><td>'+x.confidence_score+'/100</td></tr>').join("");
   document.getElementById("rsi").textContent=fmt(bear.rsi,1);
   document.getElementById("rsi-note").textContent=bear.rsi>=70?"Potentially overbought":bear.rsi<=30?"Potentially oversold":bear.rsi>50?"Above midpoint":"Below midpoint";
   document.getElementById("macd").textContent=signed(bear.macd_hist);
